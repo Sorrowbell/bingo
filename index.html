@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bingo Night Kit</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Host-first bingo tools</p>
+        <h1>Bingo Night Kit</h1>
+        <p class="hero-copy">Generate printable 75-ball cards, call numbers, mark cards by hand, and check winners for the pattern you are playing.</p>
+      </div>
+      <div class="hero-actions no-print">
+        <label class="switch">
+          <input id="markingModeToggle" type="checkbox">
+          <span>Marking Mode</span>
+        </label>
+        <label class="switch">
+          <input id="compactModeToggle" type="checkbox">
+          <span>Compact Cards</span>
+        </label>
+        <button id="newGameButton" class="button danger" type="button">New Game / Clear All</button>
+      </div>
+    </header>
+
+    <div id="statusMessage" class="status-message" role="status" aria-live="polite" hidden></div>
+
+    <main>
+      <section class="panel no-print" data-section="setup">
+        <button class="section-toggle" type="button" aria-expanded="true">
+          <span>Setup</span>
+          <span class="toggle-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="section-body">
+          <div class="setup-grid">
+            <div>
+              <h2>Generate Cards</h2>
+              <p class="helper-text">Create 1 to 50 unique randomized bingo cards. A new set replaces the current cards after confirmation, but called numbers stay until you clear them.</p>
+            </div>
+            <form id="generateForm" class="generate-form">
+              <label for="cardCount">Number of cards</label>
+              <div class="inline-controls">
+                <input id="cardCount" type="number" min="1" max="50" value="12">
+                <button class="button primary" type="submit">Generate Cards</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel no-print" data-section="caller">
+        <button class="section-toggle" type="button" aria-expanded="true">
+          <span>Caller</span>
+          <span class="toggle-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="section-body">
+          <div class="caller-layout">
+            <div class="caller-card">
+              <p class="label">Current Ball</p>
+              <div id="currentBall" class="current-ball" aria-live="polite">--</div>
+              <p id="remainingCount" class="remaining-count">75 balls remaining</p>
+              <div class="caller-actions">
+                <button id="drawButton" class="button primary" type="button">Draw Next Number</button>
+                <button id="undoDrawButton" class="button" type="button">Undo Last Draw</button>
+                <button id="resetCalledButton" class="button" type="button">Reset Called Numbers</button>
+              </div>
+            </div>
+            <div class="history-card">
+              <h2>Call History</h2>
+              <p class="helper-text">The caller board never marks cards automatically. Use Marking Mode to update cards manually.</p>
+              <ol id="callHistory" class="call-history" aria-live="polite"></ol>
+            </div>
+          </div>
+          <div id="callerBoard" class="caller-board" aria-label="Caller board"></div>
+        </div>
+      </section>
+
+      <section class="panel no-print" data-section="patterns">
+        <button class="section-toggle" type="button" aria-expanded="true">
+          <span>Win Pattern</span>
+          <span class="toggle-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="section-body">
+          <div class="pattern-layout">
+            <div>
+              <h2 id="selectedPatternTitle">Standard Bingo</h2>
+              <p id="selectedPatternDescription" class="helper-text">Any full row, column, or diagonal wins.</p>
+              <label for="patternSelect">Game mode</label>
+              <select id="patternSelect"></select>
+              <button id="checkWinnersButton" class="button primary check-button" type="button">Check Winners</button>
+            </div>
+            <div>
+              <p class="label">Pattern Preview</p>
+              <div id="patternPreview" class="pattern-preview" aria-label="Selected win pattern preview"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="winnersPanel" class="panel winners-panel no-print" data-section="winners" tabindex="-1">
+        <button class="section-toggle" type="button" aria-expanded="true">
+          <span>Winners</span>
+          <span class="toggle-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="section-body">
+          <div class="winner-summary">
+            <div>
+              <h2>Current Winners</h2>
+              <p class="helper-text">Winners are based only on manually marked spaces plus the FREE space.</p>
+            </div>
+            <div id="winnerCount" class="winner-count">0 winners</div>
+          </div>
+          <ul id="winnerList" class="winner-list" aria-live="polite"></ul>
+        </div>
+      </section>
+
+      <section class="panel cards-panel" data-section="cards">
+        <button class="section-toggle no-print" type="button" aria-expanded="true">
+          <span>Cards</span>
+          <span class="toggle-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="section-body">
+          <div class="cards-toolbar no-print">
+            <div>
+              <h2>Generated Cards</h2>
+              <p id="markingHint" class="helper-text">Turn on Marking Mode before clicking card spaces.</p>
+            </div>
+            <div class="print-actions">
+              <button id="selectAllButton" class="button" type="button">Select All</button>
+              <button id="clearSelectionButton" class="button" type="button">Clear Selection</button>
+              <button id="printSelectedButton" class="button primary" type="button">Print Selected</button>
+              <button id="printAllButton" class="button" type="button">Print All</button>
+            </div>
+          </div>
+          <div id="cardsEmptyState" class="empty-state">
+            <h2>No cards yet</h2>
+            <p>Generate a set in Setup to start printing and playing.</p>
+          </div>
+          <div id="cardsGrid" class="cards-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="confettiLayer" class="confetti-layer no-print" aria-hidden="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
