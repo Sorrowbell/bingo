@@ -64,8 +64,6 @@ function createFreshState() {
     cards: [],
     calledNumbers: [],
     selectedPattern: "standard",
-    compactMode: false,
-    markingMode: false,
     collapsedSections: { ...defaultSections },
     winners: [],
   };
@@ -74,10 +72,9 @@ function createFreshState() {
 function cacheElements() {
   els.body = document.body;
   els.statusMessage = document.getElementById("statusMessage");
+  els.starterPanel = document.getElementById("starterPanel");
   els.generateForm = document.getElementById("generateForm");
   els.cardCount = document.getElementById("cardCount");
-  els.markingModeToggle = document.getElementById("markingModeToggle");
-  els.compactModeToggle = document.getElementById("compactModeToggle");
   els.newGameButton = document.getElementById("newGameButton");
   els.drawButton = document.getElementById("drawButton");
   els.undoDrawButton = document.getElementById("undoDrawButton");
@@ -106,17 +103,6 @@ function cacheElements() {
 
 function setupEventListeners() {
   els.generateForm.addEventListener("submit", handleGenerateCards);
-  els.markingModeToggle.addEventListener("change", () => {
-    state.markingMode = els.markingModeToggle.checked;
-    saveState();
-    renderModeToggles();
-    renderCards();
-  });
-  els.compactModeToggle.addEventListener("change", () => {
-    state.compactMode = els.compactModeToggle.checked;
-    saveState();
-    renderModeToggles();
-  });
   els.newGameButton.addEventListener("click", clearAll);
   els.drawButton.addEventListener("click", drawNextNumber);
   els.undoDrawButton.addEventListener("click", undoLastDraw);
@@ -177,6 +163,7 @@ function handleGenerateCards(event) {
     if (!confirmed) return;
   }
   state.cards = generateCards(count);
+  syncCardMarksToCalledNumbers();
   state.winners = [];
   selectedPrintCards.clear();
   previousWinnerIds = new Set();
@@ -229,21 +216,33 @@ function drawNextNumber() {
   }
   const next = remaining[Math.floor(Math.random() * remaining.length)];
   state.calledNumbers.push(next);
+  syncCardMarksToCalledNumbers();
+  recalculateWinners(true);
   saveState();
   renderCaller(true);
+  renderCards();
+  renderWinners();
 }
 
 function undoLastDraw() {
   state.calledNumbers.pop();
+  syncCardMarksToCalledNumbers();
+  recalculateWinners(false);
   saveState();
   renderCaller();
+  renderCards();
+  renderWinners();
 }
 
 function resetCalledNumbers() {
-  if (state.calledNumbers.length && !window.confirm("Reset called numbers? Cards and marks will stay.")) return;
+  if (state.calledNumbers.length && !window.confirm("Reset called numbers? Matching card spaces will be unmarked.")) return;
   state.calledNumbers = [];
+  syncCardMarksToCalledNumbers();
+  recalculateWinners(false);
   saveState();
   renderCaller();
+  renderCards();
+  renderWinners();
 }
 
 function toggleCalledNumber(number) {
@@ -253,20 +252,29 @@ function toggleCalledNumber(number) {
   } else {
     state.calledNumbers.push(number);
   }
+  syncCardMarksToCalledNumbers();
+  recalculateWinners(true);
   saveState();
   renderCaller(true);
+  renderCards();
+  renderWinners();
 }
 
 function toggleCardMark(cardId, row, column) {
-  if (!state.markingMode) return;
-  if (row === 2 && column === 2) return;
-  const card = state.cards.find((item) => item.id === cardId);
-  if (!card) return;
-  card.marks[row][column] = !card.marks[row][column];
-  recalculateWinners(true);
-  saveState();
-  renderCards();
-  renderWinners();
+  return;
+}
+
+function syncCardMarksToCalledNumbers() {
+  const calledSet = new Set(state.calledNumbers);
+  state.cards.forEach((card) => {
+    card.grid.forEach((rowValues, row) => {
+      rowValues.forEach((value, column) => {
+        card.marks[row][column] = row === 2 && column === 2
+          ? true
+          : calledSet.has(value);
+      });
+    });
+  });
 }
 
 function recalculateWinners(allowCelebration) {
@@ -337,8 +345,9 @@ function findWinningCells(marks, patternName) {
 }
 
 function renderAll() {
+  syncCardMarksToCalledNumbers();
   recalculateWinners(false);
-  renderModeToggles();
+  renderCardHelpText();
   renderSections();
   renderCaller();
   renderPatterns();
@@ -346,18 +355,13 @@ function renderAll() {
   renderCards();
 }
 
-function renderModeToggles() {
-  els.markingModeToggle.checked = state.markingMode;
-  els.compactModeToggle.checked = state.compactMode;
-  els.body.classList.toggle("compact-mode", state.compactMode);
-  els.body.classList.toggle("marking-enabled", state.markingMode);
-  els.markingHint.textContent = state.markingMode
-    ? "Marking Mode is on. Card spaces can be marked or unmarked."
-    : "Turn on Marking Mode before clicking card spaces.";
+function renderCardHelpText() {
+  els.markingHint.textContent = "Cards update automatically as numbers are called.";
 }
 
 function renderSections() {
   const cardsExist = state.cards.length > 0;
+  els.starterPanel.hidden = cardsExist;
   document.querySelectorAll(".panel").forEach((panel) => {
     const section = panel.dataset.section;
     const shouldOpen = section === "setup" && !cardsExist
@@ -513,8 +517,8 @@ function renderCards() {
         cell.classList.toggle("is-free", isFree);
         cell.classList.toggle("is-marked", marked);
         cell.classList.toggle("is-winning-cell", winningCells.has(key));
-        cell.textContent = isFree ? "FREE" : value;
-        cell.disabled = !state.markingMode || isFree;
+        cell.textContent = isFree ? "★" : value;
+        cell.disabled = true;
         cell.setAttribute("aria-pressed", String(marked));
         cell.setAttribute("aria-label", buildCellLabel(card.id, row, column, value, marked, isFree));
         cell.addEventListener("click", () => toggleCardMark(card.id, row, column));
@@ -561,7 +565,7 @@ function updatePrintBreaks() {
   const printableCards = Array.from(els.cardsGrid.querySelectorAll(".bingo-card"))
     .filter((card) => !card.classList.contains("print-hidden"));
   printableCards.forEach((card, index) => {
-    card.classList.toggle("print-page-break", (index + 1) % 2 === 0);
+    card.classList.toggle("print-page-break", (index + 1) % 4 === 0);
   });
 }
 
@@ -618,7 +622,6 @@ function loadState() {
       ...createFreshState(),
       ...parsed,
       collapsedSections: { ...defaultSections, ...parsed.collapsedSections },
-      markingMode: false,
     };
     state.cards.forEach((card) => {
       card.marks[2][2] = true;

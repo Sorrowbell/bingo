@@ -1,6 +1,6 @@
-# Bingo Night Kit
+# Happy Dabber
 
-Bingo Night Kit is a clean, single-page host tool for real-life 75-ball bingo games. It helps one host generate printable bingo cards, run a caller board, manually mark cards, and check winners by card number.
+Happy Dabber is a clean, single-page host tool for real-life 75-ball bingo games. It helps one host generate printable bingo cards, run a caller board, automatically mark called numbers, and check winners by card number.
 
 It is intentionally simple: vanilla HTML, CSS, and JavaScript only. There is no backend, framework, or database.
 
@@ -11,10 +11,10 @@ Open `index.html` in a browser, or host the folder on GitHub Pages.
 The app has five main sections:
 
 - Setup: generate a new set of cards.
-- Caller: draw or manually toggle called numbers.
+- Caller: draw or toggle called numbers.
 - Win Pattern: choose the active winning pattern.
 - Winners: see cards that currently match the selected pattern.
-- Cards: view, mark, select, and print generated cards.
+- Cards: view, select, and print generated cards.
 
 ## Generate Cards
 
@@ -28,7 +28,7 @@ Cards are numbered from 1 to the amount generated. Each card uses standard 75-ba
 - G: 46-60
 - O: 61-75
 
-The center square is FREE and is always marked. Generating a new card set replaces the current cards, clears marks and winners, and keeps called numbers unless you choose **New Game / Clear All**.
+The center square is a star FREE space and is always marked. Generating a new card set replaces the current cards, clears marks and winners, and keeps called numbers unless you choose **New Game / Clear All**.
 
 ## Run The Caller
 
@@ -39,20 +39,17 @@ You can also click any number on the caller board:
 - Clicking an uncalled number marks it called and adds it to history.
 - Clicking a called number removes it from history.
 - **Undo Last Draw** removes the most recent item in call history.
-- **Reset Called Numbers** clears only caller state.
+- **Reset Called Numbers** clears the caller state and unmarks matching card spaces.
 
-Important: the caller does not mark cards automatically.
+Drawing or toggling called numbers automatically marks matching spaces on generated cards. Undoing or uncalling a number removes those marks.
 
-## Manually Mark Cards
+## Card Marking
 
-Turn on **Marking Mode** before clicking card spaces. When Marking Mode is off, card spaces cannot be changed, which helps prevent accidental marks while scrolling, reviewing, or printing.
+Cards are read-only during play. The caller controls which numbers are marked.
 
-In Marking Mode:
-
-- Click a non-FREE square to mark it.
-- Click it again to unmark it.
-- The FREE square is always marked and cannot be toggled.
-- You may mark any square, even if that number has not been called.
+- Draw a number to mark all matching card spaces.
+- Click a caller-board number to call or uncall it.
+- The star FREE square is always marked and cannot be toggled.
 
 ## Win Patterns
 
@@ -69,17 +66,17 @@ Changing the pattern immediately recalculates winners. The preview shows the sel
 
 ## Winner Detection
 
-Winner detection uses only manually marked card spaces plus the FREE space. It does not use the caller history.
+Winner detection uses called-number card marks plus the star FREE space.
 
-The app checks winners automatically whenever you mark or unmark a square. You can also choose **Check Winners** at any time.
+The app checks winners automatically whenever called numbers change. You can also choose **Check Winners** at any time.
 
 Winning cards are highlighted, and the exact winning cells are emphasized. If a card wins in more than one way, all currently winning cells for that card are highlighted.
 
 ## Print All Cards
 
-Choose **Print All** in the Cards section. The print layout is optimized for US Letter portrait, with two cards per page by default.
+Choose **Print All** in the Cards section. The print layout is optimized for US Letter portrait, with four cards per page in a 2x2 layout.
 
-Printed cards show only the card number, B-I-N-G-O headers, numbers, and FREE space. App controls and manual marked states are hidden while printing.
+Printed cards show only the card number, B-I-N-G-O headers, numbers, and star FREE space. App controls and marked states are hidden while printing.
 
 ## Print Selected Cards
 
@@ -89,7 +86,7 @@ Print selections are temporary and are not saved.
 
 ## Persistence
 
-Bingo Night Kit saves game state in `localStorage` on the same browser and device.
+Happy Dabber saves game state in `localStorage` on the same browser and device.
 
 Saved data includes:
 
@@ -97,7 +94,6 @@ Saved data includes:
 - Marked squares
 - Called numbers
 - Selected win pattern
-- Compact mode preference
 - Section collapse preferences
 
 If saved data is missing or invalid, the app starts fresh.

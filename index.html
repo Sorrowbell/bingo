@@ -3,33 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bingo Night Kit</title>
+  <title>Happy Dabber</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="hero">
       <div>
-        <p class="eyebrow">Host-first bingo tools</p>
-        <h1>Bingo Night Kit</h1>
-        <p class="hero-copy">Generate printable 75-ball cards, call numbers, mark cards by hand, and check winners for the pattern you are playing.</p>
-      </div>
-      <div class="hero-actions no-print">
-        <label class="switch">
-          <input id="markingModeToggle" type="checkbox">
-          <span>Marking Mode</span>
-        </label>
-        <label class="switch">
-          <input id="compactModeToggle" type="checkbox">
-          <span>Compact Cards</span>
-        </label>
-        <button id="newGameButton" class="button danger" type="button">New Game / Clear All</button>
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">★</div>
+          <h1>Happy Dabber</h1>
+        </div>
+        <p class="hero-copy">A BINGO game generator. Create cards, call numbers, and track winners.</p>
       </div>
     </header>
 
     <div id="statusMessage" class="status-message" role="status" aria-live="polite" hidden></div>
 
     <main>
+      <section id="starterPanel" class="starter-panel no-print">
+        <ol class="starter-steps">
+          <li><strong>Generate cards</strong><span>Choose how many unique cards you need.</span></li>
+          <li><strong>Print or share</strong><span>Print all cards or select only the ones you want.</span></li>
+          <li><strong>Run the caller</strong><span>Draw numbers, mark cards, and check winners.</span></li>
+        </ol>
+      </section>
+
       <section class="panel no-print" data-section="setup">
         <button class="section-toggle" type="button" aria-expanded="true">
           <span>Setup</span>
@@ -48,6 +47,9 @@
                 <button class="button primary" type="submit">Generate Cards</button>
               </div>
             </form>
+            <div class="setup-actions">
+              <button id="newGameButton" class="button danger" type="button">New Game / Clear All</button>
+            </div>
           </div>
         </div>
       </section>
@@ -71,7 +73,7 @@
             </div>
             <div class="history-card">
               <h2>Call History</h2>
-              <p class="helper-text">The caller board never marks cards automatically. Use Marking Mode to update cards manually.</p>
+              <p class="helper-text">Called numbers automatically mark matching spaces on generated cards.</p>
               <ol id="callHistory" class="call-history" aria-live="polite"></ol>
             </div>
           </div>
@@ -110,7 +112,7 @@
           <div class="winner-summary">
             <div>
               <h2>Current Winners</h2>
-              <p class="helper-text">Winners are based only on manually marked spaces plus the FREE space.</p>
+              <p class="helper-text">Winners are based on called numbers plus the star FREE space.</p>
             </div>
             <div id="winnerCount" class="winner-count">0 winners</div>
           </div>
@@ -127,7 +129,7 @@
           <div class="cards-toolbar no-print">
             <div>
               <h2>Generated Cards</h2>
-              <p id="markingHint" class="helper-text">Turn on Marking Mode before clicking card spaces.</p>
+              <p id="markingHint" class="helper-text">Cards update automatically as numbers are called.</p>
             </div>
             <div class="print-actions">
               <button id="selectAllButton" class="button" type="button">Select All</button>
@@ -138,7 +140,7 @@
           </div>
           <div id="cardsEmptyState" class="empty-state">
             <h2>No cards yet</h2>
-            <p>Generate a set in Setup to start printing and playing.</p>
+            <p>Use Setup to generate cards and start playing.</p>
           </div>
           <div id="cardsGrid" class="cards-grid"></div>
         </div>
